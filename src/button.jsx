@@ -14,12 +14,12 @@ let clientID = 'Insert Client ID here'
 let redirectURI = 'Insert Redirect URI here'
 let scopes = 'Insert scopes here'
 let endpoint = `https://groups.id.me/?client_id=${clientID}&redirect_uri=${redirectURI}&response_type=token&scopes=${scopes}`
-let error
+// An error redirect looks like #error=access_denied&error_description=...
+let error = new URLSearchParams(window.location.hash.slice(1)).get('error')
 let displayMessage
-let location = window.location.hash !== ''
+let location = error !== null
 
 if(location) {
-  error = window.location.hash.split("&")[0].match(/[^#error=]\w+/)[0]
   displayMessage = (
     <span className= 'errorMessage'>ERROR: {errorCodes[error]}</span>
   )
