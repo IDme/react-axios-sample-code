@@ -6,7 +6,8 @@ import './App.css';
 
 function IDme() {
   const [payload, setPayload] = useState(null);
-  const token = window.location.hash.split("&")[0].match(/[^#access_token=]\w+/);
+  // The redirect fragment looks like #access_token=...&token_type=bearer&...
+  const token = new URLSearchParams(window.location.hash.slice(1)).get("access_token");
   
   const findAttributeValue = (attr) => {
     return payload ? payload.attributes.find(element => element.handle == attr).value : null
@@ -19,8 +20,7 @@ function IDme() {
 
   useEffect(() => {
     if (token) {
-      const accessToken = token[0];
-      const tokenEndpoint = `https://api.id.me/api/public/v3/attributes.json?access_token=${accessToken}`;
+      const tokenEndpoint = `https://api.id.me/api/public/v3/attributes.json?access_token=${token}`;
       
     const asyncFetch = async (endpoint) => {
       try {

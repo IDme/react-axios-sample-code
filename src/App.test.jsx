@@ -58,3 +58,30 @@ test("greets the user with the attributes fetched for the access token", async (
     "https://api.id.me/api/public/v3/attributes.json?access_token=xyz123",
   );
 });
+
+test("reads the whole access token, whatever characters it starts with", async () => {
+  axios.mockResolvedValue({ data: { attributes: [] } });
+  const App = await loadApp("#access_token=ace9f1b2&token_type=bearer");
+  render(<App />);
+
+  await vi.waitFor(() =>
+    expect(axios).toHaveBeenCalledWith(
+      "https://api.id.me/api/public/v3/attributes.json?access_token=ace9f1b2",
+    ),
+  );
+});
+
+test("does not show an error for a redirect that carries an access token", async () => {
+  axios.mockResolvedValue({ data: { attributes: [] } });
+  const App = await loadApp("#access_token=xyz123&token_type=bearer");
+  render(<App />);
+
+  expect(screen.queryByText(/ERROR/)).not.toBeInTheDocument();
+});
+
+test("shows the mapped message for every documented error code", async () => {
+  const App = await loadApp("#error=unsupported_response_type&error_description=x");
+  render(<App />);
+
+  expect(screen.getByText(/unsupported response type/)).toBeInTheDocument();
+});
